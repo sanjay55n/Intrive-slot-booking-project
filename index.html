@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>Interview Dashboard | MCET Portal</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Favicon Setup -->
+    <link rel="icon" href="https://drmcet.ac.in/wp-content/uploads/2021/10/favicon.ico" sizes="32x32">
+    <link rel="apple-touch-icon" href="https://drmcet.ac.in/wp-content/uploads/2021/10/logo.png">
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/manifest.webmanifest">
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="MCET Interview Dashboard – Your gateway to interview prep, resources, and progress tracking.">
+    <meta name="theme-color" content="#004080">
+    
+    <!-- Fonts --> 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary: #004080;
+            --primary-light: #e6f0ff;
+            --secondary: #6c757d;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --dark: #212529;
+            --light: #f8f9fa;
+            --white: #ffffff;
+            --border: #dee2e6;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --radius: 12px;
+            --transition: all 0.3s ease;
+            --mcet-blue: #004080;
+            --mcet-light: #e6f0ff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Layout */
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--mcet-blue);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+            z-index: 100;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .logo {
+            height: 40px;
+            filter: brightness(0) invert(1);
+        }
+
+        .brand-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: white;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 1.5rem 0;
+        }
+
+        .nav-item {
+            padding: 0.85rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.8);
+            transition: var(--transition);
+            border-left: 3px solid transparent;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-left-color: white;
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+            font-size: 1.1rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        /* Top Bar */
+        .top-bar {
+            background: var(--white);
+            padding: 1rem 2rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 99;
+        }
+
+        .page-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--mcet-blue);
+        }
+
+        .user-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            color: var(--secondary);
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .theme-toggle:hover {
+            background: var(--mcet-light);
+            color: var(--mcet-blue);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            position: relative;
+            padding: 0.25rem;
+            border-radius: 50px;
+            transition: var(--transition);
+        }
+
+        .user-profile:hover {
+            background: var(--mcet-light);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 2px solid var(--mcet-light);
+        }
+
+        .user-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .user-id {
+            font-size: 0.8rem;
+            color: var(--secondary);
+        }
+
+        .user-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: var(--white);
+            box-shadow: var(--shadow);
+            border-radius: var(--radius);
+            padding: 0.5rem 0;
+            min-width: 200px;
+            display: none;
+            z-index: 10;
+        }
+
+        .user-profile:hover .user-dropdown {
+            display: block;
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            text-decoration: none;
+            color: var(--dark);
+            transition: var(--transition);
+        }
+
+        .dropdown-item:hover {
+            background: var(--mcet-light);
+            color: var(--mcet-blue);
+        }
+
+        /* Content Area */
+        .content-area {
+            padding: 2rem;
+            flex: 1;
+        }
+
+        /* Interview Header */
+        .interview-header {
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            margin-bottom: 2rem;
+            border-left: 4px solid var(--mcet-blue);
+        }
+
+        .interview-hero {
+            background: linear-gradient(135deg, var(--mcet-blue) 0%, #003366 100%);
+            color: var(--white);
+            padding: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .interview-hero::before {
+            content: "";
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+        }
+
+        .interview-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .interview-title {
+            flex: 1;
+            position: relative;
+            z-index: 1;
+        }
+
+        .interview-title h1 {
+            font-size: 1.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .interview-date {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .status-badge {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 0.5rem 1.25rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .interview-actions {
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-top: 1px solid var(--border);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius);
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: var(--transition);
+            border: none;
+            cursor: pointer;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .btn-primary {
+            background: var(--mcet-blue);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: #003366;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 64, 128, 0.3);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--mcet-blue);
+            border: 1px solid var(--mcet-blue);
+        }
+
+        .btn-outline:hover {
+            background: var(--mcet-light);
+        }
+
+        /* Stats Section */
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: var(--transition);
+            border-top: 4px solid var(--mcet-blue);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.75rem;
+            color: var(--white);
+        }
+
+        .stat-icon.total {
+            background: var(--mcet-blue);
+        }
+
+        .stat-icon.available {
+            background: var(--success);
+        }
+
+        .stat-icon.booked {
+            background: var(--warning);
+        }
+
+        .stat-content {
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            color: var(--secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            margin-top: 0.5rem;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: var(--light);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+        }
+
+        .total-slots .progress-fill {
+            background: var(--mcet-blue);
+            width: 100%;
+        }
+
+        .available-slots .progress-fill {
+            background: var(--success);
+            width: 59%; /* 39/66 ≈ 59% */
+        }
+
+        .booked-slots .progress-fill {
+            background: var(--warning);
+            width: 41%; /* 27/66 ≈ 41% */
+        }
+
+        /* Details Section */
+        .details-section {
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border-top: 4px solid var(--mcet-blue);
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--mcet-blue);
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            padding: 1rem;
+            background: var(--mcet-light);
+            border-radius: 8px;
+        }
+
+        .detail-label {
+            font-size: 0.9rem;
+            color: var(--secondary);
+            font-weight: 500;
+        }
+
+        .detail-value {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--mcet-blue);
+        }
+
+        /* Footer */
+        .footer {
+            background: var(--mcet-blue);
+            color: var(--white);
+            padding: 2rem 0;
+            margin-top: auto;
+        }
+
+        .footer-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .footer-link {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .footer-link:hover {
+            color: var(--white);
+        }
+
+        /* Mobile Menu Toggle */
+        .mobile-menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--dark);
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mobile-menu-toggle:hover {
+            background: var(--mcet-light);
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--mcet-blue);
+            color: white;
+            padding: 12px 18px;
+            border-radius: 8px;
+            z-index: 1000;
+            font-size: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .app-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                position: fixed;
+                height: 100vh;
+                transform: translateX(-100%);
+                z-index: 1000;
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .mobile-menu-toggle {
+                display: flex;
+            }
+            
+            .interview-hero {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .stats-section {
+                grid-template-columns: 1fr;
+            }
+
+            .top-bar {
+                padding: 1rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .content-area {
+                padding: 1rem;
+            }
+            
+            .interview-hero {
+                padding: 1.5rem;
+            }
+            
+            .interview-actions {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+            
+            .action-buttons {
+                width: 100%;
+                flex-direction: column;
+            }
+            
+            .footer-container {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+            
+            .footer-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+
+        /* Animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .interview-header, .stat-card, .details-section {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        /* Dark Mode */
+        body.dark-mode {
+            --primary: #5d7aeb;
+            --primary-light: #2d3748;
+            --secondary: #a0aec0;
+            --dark: #e2e8f0;
+            --light: #2d3748;
+            --white: #1a202c;
+            --border: #4a5568;
+            --mcet-blue: #5d7aeb;
+            --mcet-light: #2d3748;
+            background: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+        }
+
+        body.dark-mode .sidebar,
+        body.dark-mode .top-bar,
+        body.dark-mode .interview-header,
+        body.dark-mode .stat-card,
+        body.dark-mode .details-section {
+            background: #2d3748;
+            color: #e2e8f0;
+        }
+
+        body.dark-mode .interview-hero {
+            background: linear-gradient(135deg, #4c6ef5 0%, #3b5bdb 100%);
+        }
+
+        body.dark-mode .footer {
+            background: #1a202c;
+        }
+
+        body.dark-mode .detail-item {
+            background: #2d3748;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Notification -->
+    <div class="notification" id="refreshNotification">
+        <i class="fas fa-sync-alt"></i>
+        <span>Page refreshed with latest data</span>
+    </div>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="https://drmcet.ac.in/wp-content/uploads/2021/10/logo.png" alt="MCET" class="logo">
+                <span class="brand-name">MCET Portal</span>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="https://drmcet.ac.in/student-dashboard" class="nav-item active">
+                    <i class="fas fa-home"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="https://drmcet.ac.in/my-courses" class="nav-item">
+                    <i class="fas fa-book"></i>
+                    <span>My Courses</span>
+                </a>
+                <a href="https://drmcet.ac.in/interview-questions" class="nav-item">
+                    <i class="fas fa-question-circle"></i>
+                    <span>Interview Questions</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Interview Schedule</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Progress Tracking</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="top-bar">
+                <button class="mobile-menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                
+                <h1 class="page-title">Interview Dashboard</h1>
+                
+                <div class="user-actions">
+                    <button class="theme-toggle" id="themeToggle">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    
+                    <div class="user-profile">
+                        <div class="user-avatar">
+                            <img src="https://drmcet.ac.in/wp-content/uploads/2021/10/logo.png" alt="Sanjay">
+                        </div>
+                        <div class="user-info">
+                            <span class="user-name">Sanjay</span>
+                            <span class="user-id">ID14256</span>
+                        </div>
+                        
+                        <div class="user-dropdown">
+                            <a href="https://drmcet.ac.in/my-courses" class="dropdown-item">
+                                <i class="fas fa-book"></i>
+                                <span>My Courses</span>
+                            </a>
+                            <a href="https://drmcet.ac.in/edit-profile" class="dropdown-item">
+                                <i class="fas fa-cog"></i>
+                                <span>Account Settings</span>
+                            </a>
+                            <a href="https://drmcet.ac.in/logout/ID14256" class="dropdown-item">
+                                <i class="fas fa-sign-out-alt"></i>
+                                <span>Logout</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Interview Header -->
+                <section class="interview-header">
+                    <div class="interview-hero">
+                        <div class="interview-icon">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <div class="interview-title">
+                            <h1>Interview Set 2 - Aug 25 (11.00AM - 2.00PM)</h1>
+                            <div class="interview-date">Scheduled for September 27, 2025</div>
+                        </div>
+                        <span class="status-badge">Available to Book</span>
+                    </div>
+                    
+                    <div class="interview-actions">
+                        <div class="action-buttons">
+                            <a href="https://drmcet.ac.in/interview-questions" class="btn btn-outline">
+                                <i class="fas fa-question-circle"></i>
+                                Interview Questions
+                            </a>
+                            <a href="#" class="btn btn-primary">
+                                <i class="fas fa-calendar-check"></i>
+                                Book Your Slot
+                            </a>
+                        </div>
+                        
+                        <div class="interview-meta">
+                            <span><strong>SME:</strong> Mr. Karthik</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Stats Section -->
+                <section class="stats-section">
+                    <div class="stat-card total-slots">
+                        <div class="stat-icon total">
+                            <i class="fas fa-calendar-day"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-value">66</div>
+                            <div class="stat-label">Total Interview Slots</div>
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card available-slots">
+                        <div class="stat-icon available">
+                            <i class="fas fa-check-circle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-value">39</div>
+                            <div class="stat-label">Available Slots</div>
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card booked-slots">
+                        <div class="stat-icon booked">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-value">27</div>
+                            <div class="stat-label">Booked Slots</div>
+                            <div class="progress-container">
+                                <div class="progress-bar">
+                                    <div class="progress-fill"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Details Section -->
+                <section class="details-section">
+                    <h2 class="section-title">Interview Details</h2>
+                    
+                    <div class="details-grid">
+                        <div class="detail-item">
+                            <span class="detail-label">Your Scheduled Time</span>
+                            <span class="detail-value">01:00 PM - 01:15 PM</span>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <span class="detail-label">Subject Matter Expert</span>
+                            <span class="detail-value">Mr. Karthik</span>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <span class="detail-label">Interview Duration</span>
+                            <span class="detail-value">15 Minutes</span>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <span class="detail-label">Interview Status</span>
+                            <span class="detail-value">Scheduled</span>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <span class="detail-label">Student ID</span>
+                            <span class="detail-value">ID14256</span>
+                        </div>
+                        
+                        <div class="detail-item">
+                            <span class="detail-label">Preparation Resources</span>
+                            <span class="detail-value">Available</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Footer -->
+            <footer class="footer">
+                <div class="footer-container">
+                    <div class="copyright">
+                        <span>Created by <a href="https://drmcet.ac.in/" class="footer-link">Dr. Mahalingam College of Engineering & Technology</a></span>
+                    </div>
+                    
+                    <div class="footer-links">
+                        <a href="https://drmcet.ac.in/about/" class="footer-link">About</a>
+                        <a href="https://drmcet.ac.in/privacy-policy/" class="footer-link">Privacy Policy</a>
+                        <a href="https://drmcet.ac.in/terms-of-service/" class="footer-link">Terms of Service</a>
+                        <a href="https://drmcet.ac.in/contact-us/" class="footer-link">Contact</a>
+                    </div>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        // Mobile Menu Toggle
+        document.getElementById('menuToggle').addEventListener('click', function() {
+            document.querySelector('.sidebar').classList.toggle('active');
+        });
+
+        // Theme Toggle
+        document.getElementById('themeToggle').addEventListener('click', function() {
+            document.body.classList.toggle('dark-mode');
+            const icon = this.querySelector('i');
+            if (document.body.classList.contains('dark-mode')) {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+                localStorage.setItem('theme', 'light');
+            }
+        });
+
+        // Check for saved theme preference
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-mode');
+            document.getElementById('themeToggle').querySelector('i').classList.remove('fa-moon');
+            document.getElementById('themeToggle').querySelector('i').classList.add('fa-sun');
+        }
+
+        // Auto-refresh notification
+        function showNotification() {
+            const notification = document.getElementById('refreshNotification');
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        setInterval(showNotification, 30000); // 30 seconds
+
+        // Simulate data updates
+        setInterval(() => {
+            // Update slot counts randomly to simulate real-time updates
+            const availableSlots = document.querySelector('.available-slots .stat-value');
+            const bookedSlots = document.querySelector('.booked-slots .stat-value');
+            
+            const available = parseInt(availableSlots.textContent);
+            const booked = parseInt(bookedSlots.textContent);
+            
+            // Small random change to simulate real-time updates
+            if (Math.random() > 0.7 && available > 0) {
+                availableSlots.textContent = available - 1;
+                bookedSlots.textContent = booked + 1;
+                
+                // Update progress bars
+                const total = 66;
+                const newAvailable = available - 1;
+                const newBooked = booked + 1;
+                
+                document.querySelector('.available-slots .progress-fill').style.width = `${(newAvailable / total) * 100}%`;
+                document.querySelector('.booked-slots .progress-fill').style.width = `${(newBooked / total) * 100}%`;
+            }
+        }, 10000); // Update every 10 seconds
+    </script>
+</body>
+</html>
